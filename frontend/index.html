@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Me API Playground</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      color: #111827;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    input {
+      padding: 8px;
+      width: 220px;
+      border-radius: 5px;
+      border: 1px solid #d1d5db;
+      margin-right: 8px;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .profile-links a {
+      margin-right: 12px;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .project {
+      border-left: 4px solid #2563eb;
+      padding-left: 12px;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Me API Playground</h1>
+  <p>Backend APIs tested via curl, viewed via frontend</p>
+</header>
+
+<div class="container">
+
+  <!-- PROFILE -->
+  <div class="card">
+    <h2>👤 Profile</h2>
+    <button onclick="loadProfile()">Load Profile</button>
+    <div id="profileCard"></div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="card">
+    <h2>📁 Projects</h2>
+    <button onclick="loadProjects()">Load All Projects</button>
+    <div id="projects"></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="card">
+    <h2>🔍 Search Projects by Skill</h2>
+    <input id="skillInput" placeholder="backend" />
+    <button onclick="searchProjects()">Search</button>
+    <div id="searchResults"></div>
+  </div>
+
+</div>
+
+<footer>
+  Express • Prisma • SQLite • Track A
+</footer>
+
+<script>
+  const API_BASE = "http://localhost:3000/api";
+
+  // LOAD PROFILE
+  async function loadProfile() {
+    const res = await fetch(`${API_BASE}/profile`);
+    const p = await res.json();
+
+    document.getElementById("profileCard").innerHTML = `
+      <div class="profile-name">${p.name}</div>
+      <div>📧 ${p.email}</div>
+      <div>🎓 ${p.education}</div>
+      <div class="profile-links">
+        <a href="${p.github}" target="_blank">🐙 GitHub</a>
+        <a href="${p.linkedin}" target="_blank">💼 LinkedIn</a>
+        <a href="${p.portfolio}" target="_blank">🏆 LeetCode</a>
+      </div>
+    `;
+  }
+
+  // LOAD ALL PROJECTS
+  async function loadProjects() {
+    const res = await fetch(`${API_BASE}/projects`);
+    const data = await res.json();
+
+    const container = document.getElementById("projects");
+    container.innerHTML = "";
+
+    data.forEach(p => {
+      container.innerHTML += `
+        <div class="project">
+          <strong>${p.title}</strong><br/>
+          ${p.description}<br/>
+          <em>Skills:</em> ${p.skills}<br/>
+          <a href="${p.github}" target="_blank">GitHub</a> |
+          <a href="${p.live}" target="_blank">Live</a>
+        </div>
+      `;
+    });
+  }
+
+  // SEARCH PROJECTS BY SKILL
+  async function searchProjects() {
+    const skill = document.getElementById("skillInput").value;
+    const res = await fetch(`${API_BASE}/projects?skill=${skill}`);
+    const data = await res.json();
+
+    const container = document.getElementById("searchResults");
+    container.innerHTML = "";
+
+    if (data.length === 0) {
+      container.innerHTML = "<p>No projects found.</p>";
+      return;
+    }
+
+    data.forEach(p => {
+      container.innerHTML += `
+        <div class="project">
+          <strong>${p.title}</strong><br/>
+          ${p.description}<br/>
+          <em>Skills:</em> ${p.skills}
+        </div>
+      `;
+    });
+  }
+</script>
+
+</body>
+</html>
